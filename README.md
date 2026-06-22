@@ -20,6 +20,17 @@ Frontend: http://localhost:3000
 
 Backend API: http://localhost:8000/docs
 
+## Core Features
+
+- JWT authentication with Admin and Engineer roles
+- REST, batch, and simulated streaming log ingestion
+- Statistical anomaly detection with service-level health scoring
+- Incident correlation with causal-chain evidence and timelines
+- Dashboard with severity distribution, trend charts, filtering, and service health
+- AI-assisted root-cause, remediation, executive summary, markdown, and PDF reports
+- Dockerized PostgreSQL, Redis, Elasticsearch, FastAPI, and Next.js services
+- CI workflow for linting, tests, type checks, and builds
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
@@ -36,4 +47,3 @@ Backend API: http://localhost:8000/docs
 - Engineer: `engineer@example.com` / `engineer123`
 
 Use the demo credentials only for local development.
-
