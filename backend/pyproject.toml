@@ -5,6 +5,7 @@ description = "FastAPI backend for the Incident Intelligence Platform"
 requires-python = ">=3.12"
 dependencies = [
   "bcrypt>=4.2.1",
+  "email-validator>=2.2.0",
   "elasticsearch>=8.17.0",
   "fastapi>=0.115.6",
   "httpx>=0.28.1",
@@ -46,4 +47,3 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
 ignore_missing_imports = true
-

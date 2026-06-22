@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.infrastructure.db.session import init_db, seed_demo_users
 
 
 def create_app() -> FastAPI:
@@ -23,8 +24,13 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(api_router, prefix="/api/v1")
+
+    @app.on_event("startup")
+    def on_startup() -> None:
+        init_db()
+        seed_demo_users()
+
     return app
 
 
 app = create_app()
-
