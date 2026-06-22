@@ -1,5 +1,4 @@
 import { Activity, AlertTriangle, Clock, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import {
   Area,
   AreaChart,
@@ -14,6 +13,7 @@ import {
 } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IncidentWorkbench } from "@/components/incident-workbench";
 import { getDashboardSnapshot } from "@/lib/api";
 
 const severityColors: Record<string, string> = {
@@ -114,21 +114,7 @@ export default async function DashboardPage() {
             <CardTitle>Correlated Incidents</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {snapshot.incidents.map((incident) => (
-              <Link
-                href={`/incidents/${incident.id}`}
-                key={incident.id}
-                className="block rounded-md border border-border p-3 transition-colors hover:bg-muted"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-medium">{incident.title}</h2>
-                  <span className="rounded-sm bg-muted px-2 py-1 text-xs uppercase">{incident.severity}</span>
-                </div>
-                <div className="mt-2 text-sm text-muted-foreground">
-                  {incident.service} - {incident.status} - {new Date(incident.startedAt).toLocaleString()}
-                </div>
-              </Link>
-            ))}
+            <IncidentWorkbench incidents={snapshot.incidents} />
           </CardContent>
         </Card>
       </section>
@@ -155,4 +141,3 @@ function Metric({
     </div>
   );
 }
-
