@@ -1,0 +1,18 @@
+{
+  "index_patterns": ["log-events*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "service": { "type": "keyword" },
+        "timestamp": { "type": "date" },
+        "level": { "type": "keyword" },
+        "message": { "type": "text" },
+        "trace_id": { "type": "keyword" },
+        "span_id": { "type": "keyword" },
+        "attributes": { "type": "flattened" },
+        "anomaly_score": { "type": "float" }
+      }
+    }
+  }
+}
+
