@@ -1,0 +1,39 @@
+# Incident Intelligence Platform
+
+An AI-powered observability platform for ingesting logs, detecting anomalies, correlating incidents, generating root-cause hypotheses, and producing postmortem reports.
+
+## Stack
+
+- Frontend: Next.js 15, TypeScript, Tailwind CSS, shadcn/ui-style components, Recharts
+- Backend: FastAPI, Python 3.12, Pydantic, SQLAlchemy
+- Data stores: PostgreSQL, Redis, Elasticsearch
+- Infrastructure: Docker, Docker Compose, GitHub Actions
+
+## Quick Start
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Frontend: http://localhost:3000
+
+Backend API: http://localhost:8000/docs
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Documentation](docs/API.md)
+- [Database Design](docs/DATABASE.md)
+- [Setup Guide](docs/SETUP.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Folder Structure](docs/FOLDER_STRUCTURE.md)
+- [Interview Notes](docs/INTERVIEW_NOTES.md)
+
+## Demo Accounts
+
+- Admin: `admin@example.com` / `admin123`
+- Engineer: `engineer@example.com` / `engineer123`
+
+Use the demo credentials only for local development.
+
