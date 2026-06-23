@@ -38,6 +38,31 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
         <Insight title="Suggested Remediation" text={incident.remediation} />
       </section>
 
+      <section className="mx-auto grid max-w-5xl gap-4 px-5 pb-5 md:grid-cols-[0.8fr_1.2fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>AI Confidence</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-semibold">{Math.round(incident.confidenceScore * 100)}%</div>
+            <div className="mt-2 text-sm text-muted-foreground">Category: {incident.category}</div>
+            <div className="mt-2 text-sm text-muted-foreground">{incident.evidenceSummary}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Remediation Recommendations</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+              {incident.remediationRecommendations.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </section>
+
       <section className="mx-auto max-w-5xl px-5 pb-8">
         <Card>
           <CardHeader>

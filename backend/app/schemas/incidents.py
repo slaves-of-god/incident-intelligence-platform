@@ -24,6 +24,10 @@ class IncidentDetailRead(IncidentRead):
     rootCauseHypothesis: str
     remediation: str
     executiveSummary: str
+    confidenceScore: float
+    category: str
+    remediationRecommendations: list[str]
+    evidenceSummary: str
     timeline: list[TimelineItemRead]
 
 

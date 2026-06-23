@@ -25,6 +25,7 @@ from app.schemas.incidents import (
     IncidentRead,
     IncidentStatusUpdate,
 )
+from app.services.ai import IncidentAiService
 from app.services.incidents import IncidentCorrelationService
 
 router = APIRouter(tags=["incidents"])
@@ -40,12 +41,19 @@ def correlate_incidents(
 
 
 @router.get("/incidents", response_model=list[IncidentRead])
-def list_incidents(db: Session = Depends(get_db)) -> list[IncidentRead]:
+def list_incidents(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(UserRole.admin, UserRole.engineer)),
+) -> list[IncidentRead]:
     return [_incident_read(item) for item in IncidentRepository(db).recent()]
 
 
 @router.get("/incidents/{incident_id}", response_model=IncidentDetailRead)
-def get_incident(incident_id: str, db: Session = Depends(get_db)) -> IncidentDetailRead:
+def get_incident(
+    incident_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(UserRole.admin, UserRole.engineer)),
+) -> IncidentDetailRead:
     incident = _get_incident(incident_id, db)
     return _incident_detail_read(incident)
 
@@ -77,11 +85,16 @@ def _get_incident(incident_id: str, db: Session) -> Incident:
 
 
 def _incident_detail_read(incident: Incident) -> IncidentDetailRead:
+    generated = IncidentAiService().generate(incident)
     return IncidentDetailRead(
         **_incident_read(incident).model_dump(),
-        rootCauseHypothesis=incident.root_cause_hypothesis or "",
-        remediation=incident.remediation or "",
-        executiveSummary=incident.executive_summary or "",
+        rootCauseHypothesis=str(generated["root_cause_hypothesis"]),
+        remediation=str(generated["suggested_remediation"]),
+        executiveSummary=str(generated["executive_summary"]),
+        confidenceScore=float(generated["confidence_score"]),
+        category=str(generated["category"]),
+        remediationRecommendations=list(generated["remediation_recommendations"]),
+        evidenceSummary=str(generated["evidence_summary"]),
         timeline=[
             {
                 "time": item.occurred_at.strftime("%H:%M"),
@@ -94,7 +107,10 @@ def _incident_detail_read(incident: Incident) -> IncidentDetailRead:
 
 
 @router.get("/dashboard/summary", response_model=DashboardSummary)
-def dashboard_summary(db: Session = Depends(get_db)) -> DashboardSummary:
+def dashboard_summary(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(UserRole.admin, UserRole.engineer)),
+) -> DashboardSummary:
     return build_dashboard_summary(db)
 
 

@@ -28,6 +28,10 @@ export interface IncidentDetail {
   rootCauseHypothesis: string;
   remediation: string;
   executiveSummary: string;
+  confidenceScore: number;
+  category: string;
+  remediationRecommendations: string[];
+  evidenceSummary: string;
   timeline: Array<{ time: string; event: string; detail: string }>;
 }
 

@@ -11,19 +11,35 @@ const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "admin@example.com";
 const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "admin123";
 
 export async function getDashboardSnapshot(): Promise<DashboardSnapshot> {
-  const response = await fetch(`${baseUrl}/dashboard/summary`, { cache: "no-store" });
-  if (!response.ok) {
+  try {
+    const token = await getDemoAccessToken();
+    const response = await fetch(`${baseUrl}/dashboard/summary`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!response.ok) {
+      return demoDashboardSnapshot;
+    }
+    return response.json();
+  } catch {
     return demoDashboardSnapshot;
   }
-  return response.json();
 }
 
 export async function getIncident(id: string): Promise<IncidentDetail> {
-  const response = await fetch(`${baseUrl}/incidents/${id}`, { cache: "no-store" });
-  if (!response.ok) {
+  try {
+    const token = await getDemoAccessToken();
+    const response = await fetch(`${baseUrl}/incidents/${id}`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!response.ok) {
+      return demoIncident;
+    }
+    return response.json();
+  } catch {
     return demoIncident;
   }
-  return response.json();
 }
 
 export async function getDemoAccessToken(): Promise<string> {
@@ -148,6 +164,14 @@ export const demoIncident: IncidentDetail = {
     "Rollback the key migration, raise the Redis connection pool limit, and add a canary guardrail for key cardinality.",
   executiveSummary:
     "Checkout conversion was at risk for 41 minutes due to latency regressions isolated to cache access paths.",
+  confidenceScore: 0.91,
+  category: "dependency",
+  remediationRecommendations: [
+    "Rollback the cache key migration and verify Redis timeout rates return to baseline.",
+    "Increase Redis connection pool limits while monitoring saturation.",
+    "Add canary guardrails for cache key cardinality before the next rollout."
+  ],
+  evidenceSummary: "Evidence includes anomaly detection, cluster formation, and mitigation activity.",
   timeline: [
     { time: "04:48", event: "Anomaly detected", detail: "p95 latency crossed 3.1x baseline" },
     { time: "04:54", event: "Cluster formed", detail: "167 related log events grouped by trace and service" },

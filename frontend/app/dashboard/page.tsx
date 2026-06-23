@@ -4,10 +4,13 @@ import { AnomalyTrendChart, SeverityDistributionChart } from "@/components/dashb
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DemoBootstrapButton } from "@/components/demo-bootstrap-button";
 import { IncidentWorkbench } from "@/components/incident-workbench";
+import { ServiceDependencyGraph } from "@/components/service-dependency-graph";
+import { summarizeIncidentTrends } from "@/lib/incident-analytics";
 import { getDashboardSnapshot } from "@/lib/api";
 
 export default async function DashboardPage() {
   const snapshot = await getDashboardSnapshot();
+  const trendSummary = summarizeIncidentTrends(snapshot);
 
   return (
     <main className="min-h-screen">
@@ -51,6 +54,29 @@ export default async function DashboardPage() {
         </Card>
       </section>
 
+      <section className="mx-auto grid max-w-7xl gap-4 px-5 pb-5 lg:grid-cols-[1fr_1.4fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Incident Trend Analytics</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm">
+            <TrendMetric label="Anomalies" value={trendSummary.totalAnomalies} />
+            <TrendMetric label="Errors" value={trendSummary.totalErrors} />
+            <TrendMetric label="Critical Share" value={`${trendSummary.criticalShare}%`} />
+            <TrendMetric label="Riskiest Service" value={trendSummary.riskiestService} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Service Dependency Graph</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ServiceDependencyGraph services={snapshot.services} />
+          </CardContent>
+        </Card>
+      </section>
+
       <section className="mx-auto grid max-w-7xl gap-4 px-5 pb-8 lg:grid-cols-[1fr_1.2fr]">
         <Card>
           <CardHeader>
@@ -84,6 +110,15 @@ export default async function DashboardPage() {
         </Card>
       </section>
     </main>
+  );
+}
+
+function TrendMetric({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-semibold">{value}</span>
+    </div>
   );
 }
 

@@ -16,6 +16,9 @@ class ReportingService:
 
     def markdown(self, incident: Incident) -> str:
         generated = self.ai.generate(incident)
+        recommendations = "\n".join(
+            f"- {item}" for item in generated["remediation_recommendations"]
+        )
         timeline = "\n".join(
             f"- {item.occurred_at.isoformat()} - {item.event_type}: {item.description}"
             for item in sorted(incident.timeline_items, key=lambda entry: entry.occurred_at)
@@ -28,8 +31,15 @@ class ReportingService:
 ## Root-Cause Hypothesis
 {generated["root_cause_hypothesis"]}
 
+Confidence: {generated["confidence_score"]}
+Category: {generated["category"]}
+Evidence: {generated["evidence_summary"]}
+
 ## Suggested Remediation
 {generated["suggested_remediation"]}
+
+## Remediation Checklist
+{recommendations}
 
 ## Timeline
 {timeline or "- Timeline evidence pending."}
@@ -64,4 +74,3 @@ Status: {incident.status.value}
                 story.append(Paragraph(line, styles["BodyText"]))
         doc.build(story)
         return buffer.getvalue()
-
