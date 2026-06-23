@@ -35,4 +35,5 @@ def test_markdown_report_contains_key_sections(db_session):
     assert "# Postmortem: Identity login errors" in markdown
     assert "## Root-Cause Hypothesis" in markdown
     assert "OAuth dependency latency." in markdown
-
+    assert "Confidence:" in markdown
+    assert "## Remediation Checklist" in markdown
