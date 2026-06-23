@@ -17,7 +17,11 @@ class AnomalyDetectionService:
 
     def score_recent_events(self, lookback_minutes: int = 120) -> list[LogEvent]:
         since = datetime.now(UTC) - timedelta(minutes=lookback_minutes)
-        events = [event for event in self.logs.recent(1000) if event.timestamp >= since]
+        events = [
+            event
+            for event in self.logs.recent(1000)
+            if self._aware_timestamp(event.timestamp) >= since
+        ]
         baseline = [self.level_weights.get(event.level, 0.2) for event in events]
         average = mean(baseline) if baseline else 0.0
         deviation = pstdev(baseline) if len(baseline) > 1 else 0.1
@@ -69,3 +73,7 @@ class AnomalyDetectionService:
                 buckets[bucket_time]["anomalies"] += 1
         return [{"timestamp": key, **value} for key, value in sorted(buckets.items())]
 
+    def _aware_timestamp(self, timestamp: datetime) -> datetime:
+        if timestamp.tzinfo is None:
+            return timestamp.replace(tzinfo=UTC)
+        return timestamp

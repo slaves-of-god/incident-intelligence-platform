@@ -1,8 +1,9 @@
-import { ArrowLeft, Download, FileText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IncidentActions } from "@/components/incident-actions";
 import { getIncident } from "@/lib/api";
 
 export default async function IncidentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,16 +27,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
               </div>
               <h1 className="mt-1 text-2xl font-semibold">{incident.title}</h1>
             </div>
-            <div className="flex gap-2">
-              <Button variant="secondary">
-                <FileText size={16} />
-                Markdown
-              </Button>
-              <Button>
-                <Download size={16} />
-                PDF
-              </Button>
-            </div>
+            <IncidentActions incidentId={incident.id} status={incident.status} />
           </div>
         </div>
       </section>
@@ -80,4 +72,3 @@ function Insight({ title, text }: { title: string; text: string }) {
     </Card>
   );
 }
-

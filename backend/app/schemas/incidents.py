@@ -27,6 +27,10 @@ class IncidentDetailRead(IncidentRead):
     timeline: list[TimelineItemRead]
 
 
+class IncidentStatusUpdate(BaseModel):
+    status: IncidentStatus
+
+
 class CorrelationResponse(BaseModel):
     created: int
     incidents: list[IncidentRead]
@@ -48,4 +52,3 @@ class DashboardSummary(BaseModel):
     trend: list[dict[str, int | str]]
     services: list[DashboardServiceRead]
     incidents: list[IncidentRead]
-

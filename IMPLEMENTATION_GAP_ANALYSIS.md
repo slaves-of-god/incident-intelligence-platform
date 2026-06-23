@@ -64,3 +64,15 @@ The project is an incident intelligence demo platform with a FastAPI backend and
 4. Add focused backend tests for the new demo and lifecycle behavior.
 5. Install missing local dependencies as needed, run backend tests and frontend typecheck/build, then fix any resulting issues.
 
+## Completion Status
+
+Completed in follow-up implementation:
+
+- Added authenticated `POST /api/v1/demo/bootstrap` support for realistic demo log generation, anomaly scoring, incident correlation, and dashboard refresh data.
+- Added authenticated `PATCH /api/v1/incidents/{incident_id}/status` support, including `resolved_at` management when an incident is resolved.
+- Added dashboard controls to run the full demo workflow from the UI.
+- Added incident detail controls for markdown report generation, PDF download, and status updates.
+- Moved Recharts rendering into client components so the Next.js production build succeeds.
+- Added backend integration coverage for demo bootstrap and incident status updates.
+- Made backend tests isolated and repeatable with a per-run temporary SQLite database and disabled search indexing during tests.
+- Verified backend tests, backend lint, frontend typecheck, and frontend production build.

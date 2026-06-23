@@ -31,3 +31,8 @@ export interface IncidentDetail {
   timeline: Array<{ time: string; event: string; detail: string }>;
 }
 
+export interface DemoBootstrapSnapshot extends DashboardSnapshot {
+  acceptedLogs: number;
+  analyzedEvents: number;
+  createdIncidents: number;
+}

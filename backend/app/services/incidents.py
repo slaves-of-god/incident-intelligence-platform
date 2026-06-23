@@ -4,7 +4,14 @@ from statistics import mean
 
 from sqlalchemy.orm import Session
 
-from app.domain.models import Incident, IncidentSeverity, IncidentStatus, IncidentTimeline, LogEvent, Service
+from app.domain.models import (
+    Incident,
+    IncidentSeverity,
+    IncidentStatus,
+    IncidentTimeline,
+    LogEvent,
+    Service,
+)
 from app.infrastructure.repositories.incidents import IncidentRepository
 from app.infrastructure.repositories.log_events import LogEventRepository
 

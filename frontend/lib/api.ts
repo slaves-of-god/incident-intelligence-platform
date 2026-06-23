@@ -1,6 +1,14 @@
-import type { DashboardSnapshot, IncidentDetail } from "@/types/incident";
+import type {
+  DashboardSnapshot,
+  DemoBootstrapSnapshot,
+  IncidentDetail,
+  IncidentStatus
+} from "@/types/incident";
 
-const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+export const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+
+const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "admin@example.com";
+const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "admin123";
 
 export async function getDashboardSnapshot(): Promise<DashboardSnapshot> {
   const response = await fetch(`${baseUrl}/dashboard/summary`, { cache: "no-store" });
@@ -16,6 +24,71 @@ export async function getIncident(id: string): Promise<IncidentDetail> {
     return demoIncident;
   }
   return response.json();
+}
+
+export async function getDemoAccessToken(): Promise<string> {
+  const response = await fetch(`${baseUrl}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: demoEmail, password: demoPassword })
+  });
+  if (!response.ok) {
+    throw new Error("Demo login failed");
+  }
+  const body = (await response.json()) as { access_token: string };
+  return body.access_token;
+}
+
+export async function bootstrapDemo(token: string): Promise<DemoBootstrapSnapshot> {
+  const response = await fetch(`${baseUrl}/demo/bootstrap`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) {
+    throw new Error("Demo bootstrap failed");
+  }
+  return response.json();
+}
+
+export async function updateIncidentStatus(
+  id: string,
+  status: IncidentStatus,
+  token: string
+): Promise<IncidentDetail> {
+  const response = await fetch(`${baseUrl}/incidents/${id}/status`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ status })
+  });
+  if (!response.ok) {
+    throw new Error("Incident status update failed");
+  }
+  return response.json();
+}
+
+export async function createMarkdownReport(id: string, token: string): Promise<string> {
+  const response = await fetch(`${baseUrl}/incidents/${id}/reports/markdown`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) {
+    throw new Error("Markdown report generation failed");
+  }
+  const body = (await response.json()) as { content: string };
+  return body.content;
+}
+
+export async function downloadPdfReport(id: string, token: string): Promise<Blob> {
+  const response = await fetch(`${baseUrl}/incidents/${id}/reports/pdf`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) {
+    throw new Error("PDF report download failed");
+  }
+  return response.blob();
 }
 
 export const demoDashboardSnapshot: DashboardSnapshot = {
@@ -82,4 +155,3 @@ export const demoIncident: IncidentDetail = {
     { time: "05:19", event: "Mitigation started", detail: "Rollback initiated for checkout-api revision 8f31c" }
   ]
 };
-

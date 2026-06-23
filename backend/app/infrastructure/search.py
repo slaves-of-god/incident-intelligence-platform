@@ -6,10 +6,14 @@ from app.domain.models import LogEvent
 
 class LogSearchIndex:
     def __init__(self) -> None:
-        self.client = Elasticsearch(get_settings().elasticsearch_url)
+        settings = get_settings()
+        self.enabled = settings.search_index_enabled
+        self.client = Elasticsearch(settings.elasticsearch_url, request_timeout=1)
         self.index_name = "log-events"
 
     def index_log(self, event: LogEvent, service_name: str) -> None:
+        if not self.enabled:
+            return
         document = {
             "id": str(event.id),
             "service": service_name,
@@ -26,4 +30,3 @@ class LogSearchIndex:
         except Exception:
             # Local development should keep ingesting even when Elasticsearch is booting.
             return
-

@@ -16,10 +16,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+pysqlite:///./incident_intelligence.db"
     redis_url: str = "redis://localhost:6379/0"
     elasticsearch_url: str = "http://localhost:9200"
+    search_index_enabled: bool = True
     cors_origins: list[str] = ["http://localhost:3000"]
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

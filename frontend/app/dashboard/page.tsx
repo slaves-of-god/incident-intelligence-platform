@@ -1,27 +1,10 @@
 import { Activity, AlertTriangle, Clock, ShieldCheck } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis
-} from "recharts";
 
+import { AnomalyTrendChart, SeverityDistributionChart } from "@/components/dashboard-charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DemoBootstrapButton } from "@/components/demo-bootstrap-button";
 import { IncidentWorkbench } from "@/components/incident-workbench";
 import { getDashboardSnapshot } from "@/lib/api";
-
-const severityColors: Record<string, string> = {
-  Critical: "#dc2626",
-  High: "#ea580c",
-  Medium: "#d97706",
-  Low: "#0f766e"
-};
 
 export default async function DashboardPage() {
   const snapshot = await getDashboardSnapshot();
@@ -36,11 +19,14 @@ export default async function DashboardPage() {
             </p>
             <h1 className="mt-1 text-2xl font-semibold">Incident Intelligence Platform</h1>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
-            <Metric icon={<ShieldCheck size={16} />} label="Health" value={`${snapshot.healthScore}%`} />
-            <Metric icon={<AlertTriangle size={16} />} label="Incidents" value={snapshot.activeIncidents} />
-            <Metric icon={<Activity size={16} />} label="Critical" value={snapshot.criticalAlerts} />
-            <Metric icon={<Clock size={16} />} label="MTTR" value={`${snapshot.mttrMinutes}m`} />
+          <div className="flex flex-col gap-3 md:items-end">
+            <div className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
+              <Metric icon={<ShieldCheck size={16} />} label="Health" value={`${snapshot.healthScore}%`} />
+              <Metric icon={<AlertTriangle size={16} />} label="Incidents" value={snapshot.activeIncidents} />
+              <Metric icon={<Activity size={16} />} label="Critical" value={snapshot.criticalAlerts} />
+              <Metric icon={<Clock size={16} />} label="MTTR" value={`${snapshot.mttrMinutes}m`} />
+            </div>
+            <DemoBootstrapButton />
           </div>
         </div>
       </section>
@@ -51,16 +37,7 @@ export default async function DashboardPage() {
             <CardTitle>Anomaly and Error Trend</CardTitle>
           </CardHeader>
           <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={snapshot.trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d7dee8" />
-                <XAxis dataKey="time" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Area type="monotone" dataKey="errors" stroke="#0f766e" fill="#99f6e4" />
-                <Area type="monotone" dataKey="anomalies" stroke="#dc2626" fill="#fecaca" />
-              </AreaChart>
-            </ResponsiveContainer>
+            <AnomalyTrendChart data={snapshot.trend} />
           </CardContent>
         </Card>
 
@@ -69,19 +46,7 @@ export default async function DashboardPage() {
             <CardTitle>Severity Distribution</CardTitle>
           </CardHeader>
           <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={snapshot.severityDistribution}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d7dee8" />
-                <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-                  {snapshot.severityDistribution.map((entry) => (
-                    <Cell key={entry.name} fill={severityColors[entry.name]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            <SeverityDistributionChart data={snapshot.severityDistribution} />
           </CardContent>
         </Card>
       </section>

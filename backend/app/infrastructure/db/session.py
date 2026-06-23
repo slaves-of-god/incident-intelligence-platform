@@ -5,8 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 from app.core.security import hash_password
-from app.domain.models import Base
-from app.domain.models import User, UserRole
+from app.domain.models import Base, User, UserRole
 
 settings = get_settings()
 engine = create_engine(settings.database_url, pool_pre_ping=True)

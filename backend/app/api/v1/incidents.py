@@ -1,14 +1,30 @@
 import uuid
 from collections import Counter
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
-from app.domain.models import Incident, IncidentSeverity, IncidentStatus, LogEvent, Service, User, UserRole
+from app.domain.models import (
+    Incident,
+    IncidentSeverity,
+    IncidentStatus,
+    LogEvent,
+    Service,
+    User,
+    UserRole,
+)
 from app.infrastructure.db.session import get_db
 from app.infrastructure.repositories.incidents import IncidentRepository
-from app.schemas.incidents import CorrelationResponse, DashboardServiceRead, DashboardSummary, IncidentDetailRead, IncidentRead
+from app.schemas.incidents import (
+    CorrelationResponse,
+    DashboardServiceRead,
+    DashboardSummary,
+    IncidentDetailRead,
+    IncidentRead,
+    IncidentStatusUpdate,
+)
 from app.services.incidents import IncidentCorrelationService
 
 router = APIRouter(tags=["incidents"])
@@ -30,6 +46,26 @@ def list_incidents(db: Session = Depends(get_db)) -> list[IncidentRead]:
 
 @router.get("/incidents/{incident_id}", response_model=IncidentDetailRead)
 def get_incident(incident_id: str, db: Session = Depends(get_db)) -> IncidentDetailRead:
+    incident = _get_incident(incident_id, db)
+    return _incident_detail_read(incident)
+
+
+@router.patch("/incidents/{incident_id}/status", response_model=IncidentDetailRead)
+def update_incident_status(
+    incident_id: str,
+    payload: IncidentStatusUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role(UserRole.admin, UserRole.engineer)),
+) -> IncidentDetailRead:
+    incident = _get_incident(incident_id, db)
+    incident.status = payload.status
+    incident.resolved_at = datetime.now(UTC) if payload.status == IncidentStatus.resolved else None
+    db.commit()
+    db.refresh(incident)
+    return _incident_detail_read(incident)
+
+
+def _get_incident(incident_id: str, db: Session) -> Incident:
     try:
         parsed_id = uuid.UUID(incident_id)
     except ValueError as exc:
@@ -37,6 +73,10 @@ def get_incident(incident_id: str, db: Session = Depends(get_db)) -> IncidentDet
     incident = IncidentRepository(db).get(parsed_id)
     if incident is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found")
+    return incident
+
+
+def _incident_detail_read(incident: Incident) -> IncidentDetailRead:
     return IncidentDetailRead(
         **_incident_read(incident).model_dump(),
         rootCauseHypothesis=incident.root_cause_hypothesis or "",
@@ -55,6 +95,10 @@ def get_incident(incident_id: str, db: Session = Depends(get_db)) -> IncidentDet
 
 @router.get("/dashboard/summary", response_model=DashboardSummary)
 def dashboard_summary(db: Session = Depends(get_db)) -> DashboardSummary:
+    return build_dashboard_summary(db)
+
+
+def build_dashboard_summary(db: Session) -> DashboardSummary:
     services = db.query(Service).all()
     incidents = IncidentRepository(db).recent(10)
     severity_counts = Counter(item.severity.value.title() for item in incidents)
@@ -105,4 +149,3 @@ def _trend(logs: list[LogEvent]) -> list[dict[str, int | str]]:
         if log.level in {"ERROR", "CRITICAL"}:
             bucket["errors"] = int(bucket["errors"]) + 1
     return list(buckets.values())[-12:]
-
