@@ -72,6 +72,7 @@ Completed in follow-up implementation:
 - Added authenticated `PATCH /api/v1/incidents/{incident_id}/status` support, including `resolved_at` management when an incident is resolved.
 - Added dashboard controls to run the full demo workflow from the UI.
 - Added incident detail controls for markdown report generation, PDF download, and status updates.
+- Protected dashboard and incident read endpoints with the existing Admin/Engineer JWT role dependency.
 - Moved Recharts rendering into client components so the Next.js production build succeeds.
 - Added backend integration coverage for demo bootstrap and incident status updates.
 - Made backend tests isolated and repeatable with a per-run temporary SQLite database and disabled search indexing during tests.

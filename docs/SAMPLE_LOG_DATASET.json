@@ -1,0 +1,38 @@
+[
+  {
+    "service": "checkout-api",
+    "timestamp": "2026-06-22T04:48:00Z",
+    "level": "ERROR",
+    "message": "Redis timeout failed after cache key rollout",
+    "trace_id": "trace-checkout-cache",
+    "span_id": "span-checkout-1",
+    "attributes": {
+      "source": "sample-dataset",
+      "dependency": "redis-cache"
+    }
+  },
+  {
+    "service": "payments",
+    "timestamp": "2026-06-22T06:10:00Z",
+    "level": "CRITICAL",
+    "message": "Payment gateway dependency timeout failed",
+    "trace_id": "trace-payment-gateway",
+    "span_id": "span-payments-1",
+    "attributes": {
+      "source": "sample-dataset",
+      "dependency": "payment-gateway"
+    }
+  },
+  {
+    "service": "identity",
+    "timestamp": "2026-06-22T06:22:00Z",
+    "level": "WARN",
+    "message": "OAuth token refresh latency increased",
+    "trace_id": "trace-identity-oauth",
+    "span_id": "span-identity-1",
+    "attributes": {
+      "source": "sample-dataset",
+      "dependency": "oauth-provider"
+    }
+  }
+]

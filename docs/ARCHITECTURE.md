@@ -35,6 +35,14 @@ The backend keeps framework code at the edge. Routers validate requests and dele
 2. Events are persisted to PostgreSQL and indexed in Elasticsearch.
 3. The anomaly engine scores events with severity weights, z-score style deviation, and keyword boosts.
 4. The incident engine clusters anomalous events by service and trace or time window.
-5. The AI facade generates root-cause hypotheses, remediation, and summaries.
+5. The AI facade generates root-cause hypotheses, confidence scores, categories, remediation checklists, evidence summaries, and executive summaries.
 6. Reports are exported as markdown or PDF.
 
+## Dashboard Intelligence
+
+The frontend layers recruiter-visible operational views on top of the API payload:
+
+- Service dependency graph for blast-radius discussion.
+- Incident trend analytics for anomaly and error-volume review.
+- Search, severity, and status filters for triage workflows.
+- Incident timeline visualization for interview storytelling.

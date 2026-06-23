@@ -21,7 +21,8 @@ Interactive OpenAPI documentation is available at `/docs` when the backend is ru
 
 - `POST /api/v1/incidents/correlate` clusters anomalous logs into incidents.
 - `GET /api/v1/incidents` lists recent incidents.
-- `GET /api/v1/incidents/{incident_id}` returns timeline, RCA, remediation, and summary.
+- `GET /api/v1/incidents/{incident_id}` returns timeline, RCA, remediation, summary, confidence score, category, evidence summary, and remediation checklist.
+- `PATCH /api/v1/incidents/{incident_id}/status` updates an incident lifecycle state.
 - `GET /api/v1/dashboard/summary` powers the dashboard.
 
 ## Reports
@@ -29,4 +30,3 @@ Interactive OpenAPI documentation is available at `/docs` when the backend is ru
 - `POST /api/v1/incidents/{incident_id}/ai-summary`
 - `POST /api/v1/incidents/{incident_id}/reports/markdown`
 - `GET /api/v1/incidents/{incident_id}/reports/pdf`
-
