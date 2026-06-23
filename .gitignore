@@ -17,5 +17,5 @@ tmp/
 !.gitkeep
 backend/.coverage
 frontend/.turbo
+*.tsbuildinfo
 docker-data/
-
